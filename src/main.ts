@@ -42,15 +42,18 @@ export default class TabArrowsPlugin extends Plugin {
       },
     });
 
-    const soon = debounce(() => {
+    // Вкладки трогаем сразу: отложенная перерисовка видна глазом.
+    const now = (): void => {
       this.refresh();
-    }, QUIET_MS, true);
+    };
+    this.registerEvent(this.app.workspace.on("layout-change", now));
+    this.registerEvent(this.app.workspace.on("active-leaf-change", now));
+    this.registerEvent(this.app.workspace.on("file-open", now));
+    this.registerEvent(this.app.workspace.on("window-open", now));
 
-    this.registerEvent(this.app.workspace.on("layout-change", soon));
-    this.registerEvent(this.app.workspace.on("active-leaf-change", soon));
-    this.registerEvent(this.app.workspace.on("file-open", soon));
-    this.registerEvent(this.app.workspace.on("window-open", soon));
     // Соседей стало больше или меньше — стрелки на краях папки гаснут и зажигаются.
+    // Правок может прилететь пачка (синхронизация, импорт), поэтому ждём тишины.
+    const soon = debounce(now, QUIET_MS, true);
     this.registerEvent(this.app.vault.on("create", soon));
     this.registerEvent(this.app.vault.on("delete", soon));
     this.registerEvent(this.app.vault.on("rename", soon));
