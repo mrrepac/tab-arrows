@@ -1,0 +1,26 @@
+.tab-arrows-button.clickable-icon {
+  flex: 0 0 auto;
+  padding: var(--size-2-1) var(--size-2-2);
+  color: var(--text-faint);
+  --icon-size: var(--icon-s);
+}
+
+.view-header-title-container > .tab-arrows-button.clickable-icon {
+  margin: 0;
+}
+
+.tab-arrows-button.clickable-icon:hover {
+  color: var(--text-normal);
+}
+
+.tab-arrows-button.is-disabled,
+.tab-arrows-button.is-disabled:hover {
+  opacity: 0.25;
+  color: var(--text-faint);
+  background-color: transparent;
+  cursor: default;
+}
+
+.tab-arrows-hidden {
+  display: none;
+}

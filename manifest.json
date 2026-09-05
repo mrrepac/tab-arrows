@@ -1,0 +1,10 @@
+{
+  "id": "tab-arrows",
+  "name": "Tab Arrows",
+  "version": "0.1.0",
+  "minAppVersion": "1.7.2",
+  "description": "Arrows in the tab title bar that step to the previous or next file in the same folder.",
+  "author": "mrrepac",
+  "authorUrl": "https://github.com/mrrepac",
+  "isDesktopOnly": false
+}
