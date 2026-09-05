@@ -9,6 +9,20 @@
   margin: 0;
 }
 
+/* Во вкладке места мало: значок мельче, поля тоньше, названию остаётся больше. */
+.workspace-tab-header .tab-arrows-button.clickable-icon {
+  --icon-size: var(--icon-xs);
+  height: auto;
+  width: auto;
+  padding: 0;
+  margin: 0;
+}
+
+/* На соседних вкладках стрелки только мешают: они про открытый файл. */
+.workspace-tab-header:not(.is-active) .tab-arrows-button {
+  display: none;
+}
+
 .tab-arrows-button.clickable-icon:hover {
   color: var(--text-normal);
 }

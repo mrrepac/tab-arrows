@@ -18,6 +18,7 @@ export interface Strings {
   setShowDesc: string;
   setPlacement: string;
   setPlacementDesc: string;
+  placeTab: string;
   placeTitle: string;
   placeActions: string;
   setScope: string;
@@ -49,12 +50,13 @@ const EN: Strings = {
   tipNext: (name) => `Next: ${name}`,
   tipAtStart: "First file in the folder",
   tipAtEnd: "Last file in the folder",
-  setShow: "Arrows in the tab title bar",
+  setShow: "Show the arrows",
   setShowDesc: "Turn off to keep only the commands and their hotkeys.",
   setPlacement: "Where to put them",
-  setPlacementDesc: "Next to the file name, or among the tab actions on the right.",
-  placeTitle: "Next to the file name",
-  placeActions: "On the right, with the other actions",
+  setPlacementDesc: "In the tab itself, or in the tab title bar below it.",
+  placeTab: "In the tab, around its name",
+  placeTitle: "In the tab title bar, next to the file name",
+  placeActions: "In the tab title bar, on the right",
   setScope: "Step through",
   setScopeDesc:
     "Notes only, or every file in the folder. A non-note tab (PDF, image) always steps through every file.",
@@ -85,12 +87,13 @@ const RU: Strings = {
   tipNext: (name) => `Следующий: ${name}`,
   tipAtStart: "Первый файл в папке",
   tipAtEnd: "Последний файл в папке",
-  setShow: "Стрелки в заголовке вкладки",
+  setShow: "Показывать стрелки",
   setShowDesc: "Выключите, если хватает команд и горячих клавиш.",
   setPlacement: "Где их рисовать",
-  setPlacementDesc: "Рядом с названием файла или справа, среди значков вкладки.",
-  placeTitle: "Рядом с названием",
-  placeActions: "Справа, вместе с остальными значками",
+  setPlacementDesc: "В самой вкладке или ниже, в заголовке с именем файла.",
+  placeTab: "Во вкладке, вокруг её названия",
+  placeTitle: "В заголовке, рядом с именем файла",
+  placeActions: "В заголовке, справа среди значков",
   setScope: "Ходить по",
   setScopeDesc:
     "Только заметки или все файлы папки. На вкладке не с заметкой (PDF, картинка) обход всегда по всем файлам.",

@@ -1,11 +1,12 @@
 /*
- * Стрелки в заголовке вкладки. Obsidian о них не знает: кладём в чужой DOM
- * и сами же убираем — при смене места, при выключении и при выгрузке плагина.
+ * Стрелки в чужом DOM: в самой вкладке рядом с её названием, в заголовке
+ * вкладки у имени файла или среди значков справа. Кладём и убираем сами —
+ * Obsidian о них не знает.
  */
 
-import { setIcon, setTooltip, type View } from "obsidian";
+import { setIcon, setTooltip, type WorkspaceLeaf } from "obsidian";
 
-export type Placement = "title" | "actions";
+export type Placement = "tab" | "title" | "actions";
 export type Direction = -1 | 1;
 
 const BUTTON = "tab-arrows-button";
@@ -17,47 +18,100 @@ export interface Arrows {
   next: HTMLButtonElement;
 }
 
-export function findArrows(view: View): Arrows | null {
-  const prev = view.containerEl.querySelector<HTMLButtonElement>(`.${PREV}`);
-  const next = view.containerEl.querySelector<HTMLButtonElement>(`.${NEXT}`);
+/** Заголовок вкладки в типах не описан, но живёт на листе с первых версий 1.x. */
+interface LeafHeader {
+  tabHeaderEl?: unknown;
+  tabHeaderInnerTitleEl?: unknown;
+}
+
+function tabTitle(leaf: WorkspaceLeaf): HTMLElement | null {
+  const el = (leaf as unknown as LeafHeader).tabHeaderInnerTitleEl;
+  return el instanceof HTMLElement ? el : null;
+}
+
+/** Места, где могут лежать наши кнопки: вкладка сверху и тело вьюхи. */
+function roots(leaf: WorkspaceLeaf): HTMLElement[] {
+  const list: HTMLElement[] = [];
+  const tab = (leaf as unknown as LeafHeader).tabHeaderEl;
+  if (tab instanceof HTMLElement) list.push(tab);
+  const view = leaf.view.containerEl;
+  if (view instanceof HTMLElement) list.push(view);
+  return list;
+}
+
+function pickOne(leaf: WorkspaceLeaf, selector: string): HTMLButtonElement | null {
+  for (const root of roots(leaf)) {
+    const found = root.querySelector<HTMLButtonElement>(selector);
+    if (found) return found;
+  }
+  return null;
+}
+
+export function findArrows(leaf: WorkspaceLeaf): Arrows | null {
+  const prev = pickOne(leaf, `.${PREV}`);
+  const next = pickOne(leaf, `.${NEXT}`);
   return prev && next ? { prev, next } : null;
 }
 
-export function removeArrows(view: View): void {
-  view.containerEl.querySelectorAll(`.${BUTTON}`).forEach((el) => {
-    el.remove();
-  });
+export function removeArrows(leaf: WorkspaceLeaf): void {
+  for (const root of roots(leaf)) {
+    root.querySelectorAll(`.${BUTTON}`).forEach((el) => {
+      el.remove();
+    });
+  }
 }
 
-/** Ставит пару стрелок в заголовок; если они уже на месте — отдаёт их же. */
+interface Host {
+  el: HTMLElement;
+  /** Куда встали на самом деле: во вкладке её может не оказаться (мобила). */
+  placement: Placement;
+}
+
+function hostFor(leaf: WorkspaceLeaf, placement: Placement): Host | null {
+  if (placement === "tab") {
+    const inner = tabTitle(leaf)?.parentElement ?? null;
+    if (inner) return { el: inner, placement: "tab" };
+    // Вкладок нет (мобильный ящик) — уходим к названию файла в заголовке.
+  }
+  const header = leaf.view.containerEl.querySelector<HTMLElement>(".view-header");
+  if (!header) return null;
+  const el = header.querySelector<HTMLElement>(
+    placement === "actions" ? ".view-actions" : ".view-header-title-container",
+  );
+  return el ? { el, placement: placement === "actions" ? "actions" : "title" } : null;
+}
+
+/** Ставит пару стрелок; если они уже на нужном месте — отдаёт их же. */
 export function mountArrows(
-  view: View,
+  leaf: WorkspaceLeaf,
   placement: Placement,
   onClick: (dir: Direction, evt: MouseEvent) => void,
 ): Arrows | null {
-  const header = view.containerEl.querySelector<HTMLElement>(".view-header");
-  if (!header) return null;
-  const host = header.querySelector<HTMLElement>(
-    placement === "actions" ? ".view-actions" : ".view-header-title-container",
-  );
+  const host = hostFor(leaf, placement);
   if (!host) return null;
 
-  const existing = findArrows(view);
-  if (existing && existing.prev.parentElement === host && existing.next.parentElement === host) {
+  const existing = findArrows(leaf);
+  if (existing && existing.prev.parentElement === host.el && existing.next.parentElement === host.el) {
     return existing;
   }
-  if (existing) removeArrows(view);
+  if (existing) removeArrows(leaf);
 
-  const prev = createButton(host, -1, onClick);
-  const next = createButton(host, 1, onClick);
-  if (placement === "title") {
-    // Обнимаем название: слева «назад», справа «вперёд».
-    host.prepend(prev);
-    host.append(next);
+  const prev = createButton(host.el, -1, onClick);
+  const next = createButton(host.el, 1, onClick);
+  if (host.placement === "tab") {
+    // Обнимаем название вкладки, не задевая иконку слева и крестик справа.
+    const title = tabTitle(leaf);
+    if (title) {
+      host.el.insertBefore(prev, title);
+      title.after(next);
+    }
+  } else if (host.placement === "title") {
+    host.el.prepend(prev);
+    host.el.append(next);
   } else {
     // Значки вкладки растут справа налево, поэтому кладём в обратном порядке.
-    host.prepend(next);
-    host.prepend(prev);
+    host.el.prepend(next);
+    host.el.prepend(prev);
   }
   return { prev, next };
 }
@@ -83,6 +137,14 @@ function createButton(
     evt.preventDefault();
     evt.stopPropagation();
     onClick(dir, evt);
+  });
+  // Вкладка сама по себе draggable: без этого стрелка тащила бы за собой таб.
+  button.addEventListener("mousedown", (evt) => {
+    evt.stopPropagation();
+  });
+  button.addEventListener("dragstart", (evt) => {
+    evt.preventDefault();
+    evt.stopPropagation();
   });
   return button;
 }

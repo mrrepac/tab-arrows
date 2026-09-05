@@ -5,8 +5,8 @@ folder — no trip to the file explorer.
 
 ## What it does
 
-- `‹` and `›` around the file name in the tab title bar (or on the right, among
-  the other tab actions — your pick).
+- `‹` and `›` around the name in the tab itself — or a row below, in the tab
+  title bar, next to the file name or among the tab actions on the right.
 - The tooltip shows where the arrow leads, so you know before you click.
 - At the first or the last file the arrow dims — or hides, if you prefer.
 - Ctrl-click (or middle click) opens the neighbour in a new tab.
@@ -14,8 +14,9 @@ folder — no trip to the file explorer.
 
 ## Settings
 
-- **Arrows in the tab title bar** — off leaves only the commands.
-- **Where to put them** — next to the file name, or with the tab actions.
+- **Show the arrows** — off leaves only the commands.
+- **Where to put them** — in the tab itself (the default), or in the tab title
+  bar: next to the file name, or with the tab actions on the right.
 - **Order** — same as the file explorer (the default), by name, by modified or
   created time.
 - **Step through** — notes only, or every file in the folder. On a tab that is
@@ -23,8 +24,10 @@ folder — no trip to the file explorer.
 - **Wrap around** — from the last file jump to the first one.
 - **Hide a dead end** — hide the arrow instead of dimming it.
 
-The tab title bar itself is Obsidian's: if you turned it off in
-`Settings → Appearance → Show tab title bar`, use the commands instead.
+In the tab, the arrows show up on the active tab only — on the neighbouring ones
+they would just eat the name. The tab title bar is Obsidian's own: if you turned
+it off in `Settings → Appearance → Show tab title bar`, that placement is gone
+and the arrows fall back into the tab.
 
 ## Install
 

@@ -20,7 +20,7 @@ export interface TabArrowsSettings {
 
 export const DEFAULT_SETTINGS: TabArrowsSettings = {
   showArrows: true,
-  placement: "title",
+  placement: "tab",
   order: "explorer",
   notesOnly: true,
   loop: false,
@@ -34,7 +34,8 @@ export function normalizeSettings(raw: unknown): TabArrowsSettings {
     typeof value === "boolean" ? value : fallback;
   return {
     showArrows: bool(src.showArrows, DEFAULT_SETTINGS.showArrows),
-    placement: src.placement === "actions" ? "actions" : "title",
+    placement:
+      src.placement === "actions" || src.placement === "title" ? src.placement : "tab",
     order: isSortOrder(src.order) ? src.order : DEFAULT_SETTINGS.order,
     notesOnly: bool(src.notesOnly, DEFAULT_SETTINGS.notesOnly),
     loop: bool(src.loop, DEFAULT_SETTINGS.loop),
@@ -67,11 +68,13 @@ export class TabArrowsSettingTab extends PluginSettingTab {
       .setDesc(t.setPlacementDesc)
       .addDropdown((drop) =>
         drop
+          .addOption("tab", t.placeTab)
           .addOption("title", t.placeTitle)
           .addOption("actions", t.placeActions)
           .setValue(this.plugin.settings.placement)
           .onChange(async (value) => {
-            this.plugin.settings.placement = value === "actions" ? "actions" : "title";
+            this.plugin.settings.placement =
+              value === "actions" || value === "title" ? value : "tab";
             await this.plugin.saveSettings();
           }),
       );

@@ -65,7 +65,7 @@ export default class TabArrowsPlugin extends Plugin {
 
   onunload(): void {
     this.app.workspace.iterateAllLeaves((leaf) => {
-      removeArrows(leaf.view);
+      removeArrows(leaf);
     });
   }
 
@@ -84,13 +84,13 @@ export default class TabArrowsPlugin extends Plugin {
   private refreshLeaf(leaf: WorkspaceLeaf): void {
     const view = leaf.view;
     // Отложенная вкладка ещё не FileView: стрелки достанутся ей, когда откроется.
-    if (!(view instanceof FileView)) return;
-    if (!this.settings.showArrows || !view.file) {
-      removeArrows(view);
+    // Вьюха могла и смениться на не файловую — тогда снимаем стрелки со вкладки.
+    if (!(view instanceof FileView) || !view.file || !this.settings.showArrows) {
+      removeArrows(leaf);
       return;
     }
 
-    const arrows = mountArrows(view, this.settings.placement, (dir, evt) => {
+    const arrows = mountArrows(leaf, this.settings.placement, (dir, evt) => {
       this.step(leaf, dir, evt);
     });
     if (!arrows) return;
