@@ -29,10 +29,9 @@ they would just eat the name. The tab title bar is Obsidian's own: if you turned
 it off in `Settings → Appearance → Show tab title bar`, that placement is gone
 and the arrows fall back into the tab.
 
-## Install
+## Installation
 
-Not in the community catalogue. Copy `main.js`, `manifest.json` and `styles.css`
-into `<vault>/.obsidian/plugins/tab-arrows/`, then enable the plugin.
+Install **Tab Arrows** from **Settings → Community plugins → Browse** in Obsidian, or copy `main.js`, `manifest.json`, and `styles.css` into `<vault>/.obsidian/plugins/tab-arrows/` and enable the plugin.
 
 ## Build
 
@@ -43,4 +42,8 @@ npm test          # the folder-order logic
 npm run deploy    # copy into the vault
 ```
 
-MIT.
+Русское описание — [README.ru.md](README.ru.md).
+
+## License
+
+[MIT](LICENSE)

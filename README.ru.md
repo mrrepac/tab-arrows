@@ -32,8 +32,7 @@
 
 ## Установка
 
-В каталог не подавался. Скопируйте `main.js`, `manifest.json` и `styles.css` в
-`<хранилище>/.obsidian/plugins/tab-arrows/` и включите плагин.
+Установите **Tab Arrows** из каталога сторонних плагинов Obsidian (**Настройки → Сторонние плагины → Обзор**) или скопируйте `main.js`, `manifest.json` и `styles.css` в `<хранилище>/.obsidian/plugins/tab-arrows/` и включите плагин.
 
 ## Сборка
 
